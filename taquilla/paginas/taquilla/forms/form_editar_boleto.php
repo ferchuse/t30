@@ -85,6 +85,7 @@
 									<option value="INTERNACIONAL" > 
 										INTERNACIONAL
 									</option>
+									<option value="APP">APP</option>
 									
 								</select>
 							</div>
@@ -107,6 +108,36 @@
 								<input  class="form-control text-right" type="number" name="total" id="total" step="any" <?php echo $readonly;?>> 
 							</div>
 							
+							<div id="bloque_anticipo_boleto" class="card mb-3 d-none">
+								<div class="card-header">Primer pago / anticipo</div>
+								<div class="card-body">
+									<div id="detalle_anticipo_boleto"></div>
+									<div>Liquidación: <strong id="liquidacion_boleto"></strong></div>
+									<small class="text-muted">Efectivo, tarjeta y transferencia corresponden solo a la liquidación.</small>
+								</div>
+							</div>
+							<template id="plantilla_anticipo_boleto">
+								<div class="mb-3">
+									<label class="form-group d-block">Folio recolección
+										<input type="text" class="form-control anticipo-folio" readonly>
+									</label>
+									<label class="form-group d-block">Forma de pago del anticipo
+										<select class="form-control anticipo-forma">
+											<option value="">Sin pago</option>
+											<option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option>
+										</select>
+									</label>
+									<label class="form-group d-block">Importe del anticipo
+										<input type="number" min="0" max="99999999.99" step="0.01" class="form-control anticipo-importe" required>
+									</label>
+									<label class="form-group d-block">Referencia
+										<input type="text" maxlength="255" class="form-control anticipo-referencia">
+									</label>
+									<label class="form-group d-block">Restante registrado
+										<input type="text" class="form-control anticipo-restante" readonly>
+									</label>
+								</div>
+							</template>
 							<div class="form-group row hidden">
 								<div class="col-sm-4">
 									<label>Efectivo:</label>

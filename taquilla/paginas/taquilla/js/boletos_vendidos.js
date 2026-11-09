@@ -28,6 +28,13 @@ function onLoad(){
 	
 	$('#form_gasto').submit(guardarGasto);
 	$('#forma_pago').change(cambiarFormaPago);
+	$('#detalle_anticipo_boleto').on('input', '.anticipo-importe', actualizarResumenPago)
+		.on('change', '.anticipo-importe', function () {
+			if ($('#forma_pago').val() !== 'Mixto') { cambiarFormaPago(); }
+		});
+	$('#total').on('input', actualizarResumenPago).on('change', function () {
+		if ($('#forma_pago').val() !== 'Mixto') { cambiarFormaPago(); }
+	});
 	
 	$("#form_editar_boleto").submit(guardarBoleto)
 	
@@ -43,24 +50,38 @@ function onLoad(){
 	
 }
 
-function validarMontos(){
-	console.log("validarMontos()")
-	var suma_pagos = Number($("#efectivo").val()) + Number($("#tarjeta").val())  + Number($("#transferencia").val());
-	var total = Number($("#total").val());
-	
-	valido = total == suma_pagos ?  true : false;
-	
-	
-	
-	return valido;
-	
+function centavosBoleto(valor) {
+	return Math.round(Number(valor || 0) * 100);
 }
 
-function cambiarFormaPago(){
+function anticipoBoletoCentavos() {
+	var suma = 0;
+	$('#detalle_anticipo_boleto .anticipo-importe').each(function () {
+		suma += centavosBoleto(this.value);
+	});
+	return suma;
+}
+
+function actualizarResumenPago() {
+	var saldo = centavosBoleto($('#total').val()) - anticipoBoletoCentavos();
+	$('#liquidacion_boleto').text('$' + (saldo / 100).toFixed(2));
+	return saldo;
+}
+
+function validarMontos(){
+	var pagos = ['#efectivo', '#tarjeta', '#transferencia'].map(function (campo) {
+		return centavosBoleto($(campo).val());
+	});
+	return pagos.every(function (pago) { return Number.isFinite(pago) && pago >= 0; })
+		&& pagos.reduce(function (suma, pago) { return suma + pago; }, anticipoBoletoCentavos())
+			=== centavosBoleto($('#total').val());
+}
+
+function cambiarFormaPago(redistribuir){
 	console.log("cambiarFormaPago()");
 	
 	var forma_pago = $("#forma_pago").val();
-	var total = $("#total").val();
+	var total = (Math.max(0, actualizarResumenPago()) / 100).toFixed(2);
 	
 	
 	var visible = false;
@@ -98,9 +119,11 @@ function cambiarFormaPago(){
 	}
 	
 	
-	$("#efectivo").val(efectivo);
-	$("#tarjeta").val(tarjeta);
-	$("#transferencia").val(transferencia);
+	if (redistribuir !== false) {
+		$("#efectivo").val(efectivo);
+		$("#tarjeta").val(tarjeta);
+		$("#transferencia").val(transferencia);
+	}
 	
 	
 	// Mostrar u ocultar terminal
@@ -110,7 +133,7 @@ function cambiarFormaPago(){
 	}
 	else{
 		$("#div_terminal").hide();
-		$("#id_terminal").val("")
+		if (redistribuir !== false) { $("#id_terminal").val(""); }
 	}
 	
 	// Hacer requerido o no requerido
@@ -161,15 +184,16 @@ function editarBoleto() {
 	
 	id_registro = $(this).data("id_registro")
 	$('#form_editar_boleto')[0].reset();
+	$('#bloque_anticipo_boleto').addClass('d-none');
+	$('#detalle_anticipo_boleto').empty();
 	
 	
 	
 	$.ajax({
-		"url": "../../funciones/fila_select.php",
+		"url": "consultas/cargar_boleto.php",
+		"dataType": "json",
 		"data": {
-			"tabla": "boletos",
-			"id_campo": "id_boletos",
-			"id_valor": id_registro
+			"id_boletos": id_registro
 		}
 		}).done(function(respuesta){
 		
@@ -179,6 +203,24 @@ function editarBoleto() {
 		$('#tarjeta').val(respuesta.data.tarjeta);
 		$('#transferencia').val(respuesta.data.transferencia);
 		$('#total').val(respuesta.data.total);
+		if (respuesta.data.taquilla) { $('#taquilla').val(respuesta.data.taquilla); }
+		if (respuesta.recolecciones.length) {
+			respuesta.recolecciones.forEach(function (r) {
+				var campos = $($('#plantilla_anticipo_boleto')[0].content.cloneNode(true));
+				var nombre = 'anticipos[' + r.id_recoleccion + ']';
+				campos.find('.anticipo-folio').val(r.id_recoleccion);
+				var forma = campos.find('.anticipo-forma').attr('name', nombre + '[forma_pago]');
+				if (r.forma_pago && !forma.find('option').toArray().some(function (o) { return o.value === r.forma_pago; })) {
+					forma.append($('<option>').val(r.forma_pago).text(r.forma_pago));
+				}
+				forma.val(r.forma_pago || '');
+				campos.find('.anticipo-importe').attr('name', nombre + '[importe]').val(r.anticipo || '0.00');
+				campos.find('.anticipo-referencia').attr('name', nombre + '[referencia]').val(r.referencia || '');
+				campos.find('.anticipo-restante').val(r.restante == null ? '' : r.restante);
+				$('#detalle_anticipo_boleto').append(campos);
+			});
+			$('#bloque_anticipo_boleto').removeClass('d-none');
+		}
 		$('#boletos_num_eco').val(respuesta.data.num_eco);
 		$('#boletos_id_usuarios').val(respuesta.data.id_usuarios);
 		$('#id_conductores').val(respuesta.data.id_conductores);
@@ -191,8 +233,10 @@ function editarBoleto() {
 		
 		$("#modal_editar_boleto").modal("show");
 		
-		cambiarFormaPago();
+		cambiarFormaPago(false);
 		
+		}).fail(function(xhr){
+		alertify.error(xhr.responseJSON ? xhr.responseJSON.error : 'No fue posible cargar el boleto.');
 		}).always(function(){
 		
 		boton.prop("disabled", false);
@@ -207,7 +251,7 @@ function guardarBoleto(event) {
 	event.preventDefault();
 	
 	if(!validarMontos()){
-		alert("Los montos del pago no coinciden con el total, favor de verificar")
+		alert("El anticipo más los pagos de liquidación deben sumar el importe total del boleto.")
 		return false;
 	}
 	
