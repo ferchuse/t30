@@ -132,7 +132,7 @@
 								<p class="label">Folio</p>
 								<p class="value"><?php echo $boleto["id_boletos"]?></p>
 								<input type="hidden" value="<?php echo $boleto["id_boletos"]?>" id="folio" >
-								<input type="hidden" value="<?php echo $boleto["correo_pasajero"]?>" id="correo_pasajero" >
+								<input type="hidden" value="<?= htmlspecialchars($boleto['correo_pasajero'] ?? '', ENT_QUOTES, 'UTF-8') ?>" id="correo_pasajero" >
 							</div>
 							<div class="col-6 mb-3">
 								<p class="label">Fecha</p>
@@ -160,7 +160,7 @@
 							</div>
 							<div class="col-4 mb-3">
 								<p class="label">Taquilla</p>
-								<p class="value"><?php echo $boleto["tipo_origen"]?></p>
+								<p class="value"><?= htmlspecialchars($boleto['taquilla'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
 							</div>
 							<div class="col-4 mb-3">
 								<p class="label">Origen</p>

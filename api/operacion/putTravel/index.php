@@ -92,7 +92,10 @@ $monto = round((float) $montoTexto, 2);
 $insertar = mysqli_prepare($link, "INSERT INTO recolecciones
     (id_cliente_frecuente,fecha_recoleccion,fecha_captura,origen,destino,destino_viaje,nombre_pasajero,pasajeros,celular,total,anticipo,restante,estatus_recoleccion,taquilla,id_terminal)
     VALUES (?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?, 0, ?, 'PENDIENTE', 'APP', 0)");
-if (!$insertar) { responder(500, array('status'=>'Error','mensaje'=>'No fue posible preparar la reserva.')); }
+if (!$insertar) {
+    error_log('putTravel preparar reserva: ' . mysqli_error($link));
+    responder(500, array('status'=>'Error','mensaje'=>'No fue posible preparar la reserva.'));
+}
 mysqli_stmt_bind_param($insertar, 'isssssisdd', $idCliente, $fechaRecoleccion, $descripcionOrigen, $descripcionOrigen, $descripcionDestino, $nombrePasajero, $pasajeros, $telefono, $monto, $monto);
 if (!mysqli_stmt_execute($insertar)) {
     mysqli_stmt_close($insertar);
@@ -100,4 +103,5 @@ if (!mysqli_stmt_execute($insertar)) {
 }
 $idRecoleccion=(int)mysqli_insert_id($link);
 mysqli_stmt_close($insertar);
-responder(200, array('status'=>'Success','id_recoleccion'=>$idRecoleccion,'total'=>$monto,'anticipo'=>0.0,'restante'=>$monto));
+// Compatibilidad con el consumidor original: el valor es el folio de la reserva.
+responder(200, array('status'=>'Success','id_boletos'=>$idRecoleccion,'total'=>$monto,'anticipo'=>0.0,'restante'=>$monto));

@@ -211,6 +211,15 @@
 										</select>
 										
 									</div>
+                                    <div class="col-sm-2">
+                                        <label>Taquilla:</label>
+                                        <select class="form-control" name="taquilla">
+                                            <option value="">Todas</option>
+                                            <option value="APP">APP</option>
+                                            <option value="NACIONAL">NACIONAL</option>
+                                            <option value="INTERNACIONAL">INTERNACIONAL</option>
+                                        </select>
+                                    </div>
 									<div class="form-group col-sm-1 pt-4"> 
 										<button type="submit"  title="Buscar" class="btn btn-primary  d-print-none btn-sm ">
 											<i class="fas fa-search"></i> Buscar

@@ -56,9 +56,13 @@
 	
 	
 	
-	$consulta_boletos.=" ORDER BY fecha_recoleccion";
 	
 	
+    $taquillaFiltro = isset($_GET['taquilla']) && is_string($_GET['taquilla']) ? $_GET['taquilla'] : '';
+    if (in_array($taquillaFiltro, array('APP','NACIONAL','INTERNACIONAL'), true)) {
+        $consulta_boletos .= " AND recolecciones.taquilla = '" . mysqli_real_escape_string($link, $taquillaFiltro) . "' ";
+    }
+    $consulta_boletos .= ' ORDER BY fecha_recoleccion';
 	$result_boletos = mysqli_query($link,$consulta_boletos);
 	if($result_boletos){
 		
@@ -81,7 +85,7 @@
 				<th>Usuario </th>
 				<th>Unidad</th>
 				<th>Operador</th>
-				<th>Lugar</th>
+				<th>Origen &rarr; Destino</th>
 				<th>Nombre / Celular</th>
 				<th>Pasajeros</th>
 				<th>F. de Pago</th>
@@ -99,7 +103,7 @@
 				
 				while($row = mysqli_fetch_assoc($result_boletos)){	
 					$fila = $row ;
-					if($fila["estatus_recoleccion"] == 'PENDIENTE' ){
+					if($fila["estatus_recoleccion"] != 'CANCELADA' ){
 						$importe_total+= $fila["total"] ;
 						$anticipo+= $fila["anticipo"] ;
 						$restante+= $fila["restante"];
@@ -188,6 +192,10 @@
 							if($fila["estatus_recoleccion"] == 'FINALIZADA'){
 								
 								echo "<br><span class='badge badge-success'>".$fila["estatus_recoleccion"]."</span>";
+								$folioBoleto = (int) $fila['id_boletos'];
+                                if ($folioBoleto > 0) {
+                                    echo '<br><a class="btn btn-sm btn-outline-primary mt-1" href="impresion/imprimir_boleto_digital.php?folio=' . $folioBoleto . '" target="_blank" rel="noopener" title="Abrir boleto digital"><i class="fas fa-ticket-alt" aria-hidden="true"></i> Boleto #' . $folioBoleto . '</a>';
+                                }
 								echo "<small >".$fila["datos_cancelacion"]."</small>";
 							}
 						?>
@@ -208,7 +216,11 @@
 					<td class="text-right"><?php echo $fila["num_eco"]?></td>
 					
 					<td><?php echo $fila["nombre_conductores"]?></td>
-					<td><?php echo $fila["destino"]?></td> 
+                    <td><?php
+                        $origenViaje = !empty($fila['origen']) ? $fila['origen'] : $fila['destino'];
+                        $destinoViaje = !empty($fila['destino_viaje']) ? $fila['destino_viaje'] : 'AIFA';
+                        echo htmlspecialchars($origenViaje, ENT_QUOTES, 'UTF-8') . ' &rarr; ' . htmlspecialchars($destinoViaje, ENT_QUOTES, 'UTF-8');
+                    ?></td>
 					<td><?php echo $fila["nombre_pasajero"]?>
 						<br>
 						<a href="tel:<?php echo $fila["celular"]?>"><?php echo $fila["celular"]?></a>
@@ -236,6 +248,7 @@
 				<td > <?php echo mysqli_num_rows($result_boletos)?> Registros </td>
 				<td colspan="7"> TOTALES</td>
 				<td><?php echo ($pasajeros);?></td>
+				<td></td><!-- Forma de pago: sin total -->
 				<td>$<?php echo number_format($importe_total);?></td>
 				<td>$<?php echo number_format($anticipo);?></td>
 				<td>$<?php echo number_format($restante);?></td>

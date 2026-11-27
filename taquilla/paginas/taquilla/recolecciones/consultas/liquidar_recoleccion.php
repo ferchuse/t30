@@ -46,6 +46,16 @@
 	
 	
 	
+	// Las reservas APP conservan ambos extremos; destino es el lugar de
+	// recogida en las recolecciones anteriores a estos campos.
+	$origen_ruta = isset($recoleccion['origen']) ? trim((string)$recoleccion['origen']) : '';
+	$destino_ruta = isset($recoleccion['destino_viaje']) ? trim((string)$recoleccion['destino_viaje']) : '';
+	if ($origen_ruta === '') { $origen_ruta = (string)$recoleccion['destino']; }
+	if ($destino_ruta === '') { $destino_ruta = 'AIFA'; }
+	$origen_boleto = mysqli_real_escape_string($link, $origen_ruta);
+	$destino_boleto = mysqli_real_escape_string($link, $destino_ruta);
+    $taquilla_boleto = mysqli_real_escape_string($link, isset($recoleccion['taquilla']) ? (string)$recoleccion['taquilla'] : '');
+
 	//Inserta Boleto
 	
 	$insert = "INSERT INTO boletos SET
@@ -57,15 +67,16 @@
 	id_usuarios = '{$_COOKIE["id_usuarios"]}',
 	nombre_pasajero = '{$recoleccion["nombre_pasajero"]}',
 	pasajeros = '{$recoleccion["pasajeros"]}',
-	origen = '{$recoleccion["destino"]}',
-	destino = 'AIFA',
+	origen = '{$origen_boleto}',
+	destino = '{$destino_boleto}',
 	total = '{$recoleccion["total"]}',
 	celular = '{$recoleccion["celular"]}',
 	efectivo = '{$efectivo}',
 	tarjeta = '{$tarjeta}',
 	transferencia = '{$transferencia}',
 	id_terminal = '{$_POST["id_terminal"]}',
-	facturar = '{$_POST["facturar"]}'
+	facturar = '{$_POST["facturar"]}',
+    taquilla = '{$taquilla_boleto}'
 	
 	
 	";

@@ -293,7 +293,8 @@ function liquidarRecoleccion(event) {
 		// calendar.render()
 		
 		$("#form_liquidar")[0].reset()
-		// listarRecolecciones();
+		listarRecolecciones();
+		if (typeof calendar !== 'undefined' && calendar) { calendar.refetchEvents(); }
 		
 		// imprimirLiquidacion(respuesta.folio)
 		imprimirBoleto(respuesta.id_boletos)
