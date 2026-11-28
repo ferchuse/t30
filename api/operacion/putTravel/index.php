@@ -104,4 +104,4 @@ if (!mysqli_stmt_execute($insertar)) {
 $idRecoleccion=(int)mysqli_insert_id($link);
 mysqli_stmt_close($insertar);
 // Compatibilidad con el consumidor original: el valor es el folio de la reserva.
-responder(200, array('status'=>'Success','id_boletos'=>$idRecoleccion,'total'=>$monto,'anticipo'=>0.0,'restante'=>$monto));
+responder(200, array('status'=>'Success','id_boleto'=>$idRecoleccion,'total'=>$monto,'anticipo'=>0.0,'restante'=>$monto));
