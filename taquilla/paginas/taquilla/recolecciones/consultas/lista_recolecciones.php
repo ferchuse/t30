@@ -125,7 +125,7 @@
 						
 						
 						<?php
-							if(in_array(dame_permiso("recolecciones.php", $link) , array('Escritura' , "Supervisor", "Adminsitrador")) ){
+							if(in_array(dame_permiso("recolecciones.php", $link) , array('Escritura' , "Supervisor", "Administrador")) ){
 							?>
 							<button class="btn btn-sm btn-primary btn_asignar" title="Asignar Unidad " 
 							data-id_registro='<?php echo $fila["id_recoleccion"]?>'>
@@ -173,7 +173,7 @@
 							
 							
 							if($fila["estatus_recoleccion"] == 'ASIGNADA'){ 
-								if(in_array(dame_permiso("recolecciones.php", $link) , array('Escritura' , "Supervisor", "Adminsitrador")) ){
+								if(in_array(dame_permiso("recolecciones.php", $link) , array('Escritura' , "Supervisor", "Administrador")) ){
 								?>
 								
 								<button class="btn btn-sm btn-success btn_liquidar" title="Liquidar " 
