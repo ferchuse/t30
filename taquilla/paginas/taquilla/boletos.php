@@ -587,7 +587,13 @@
 			.always(function() { $("#cargando_cliente").addClass("d-none"); });
 		}
 
-		$("#uuid_cliente").on("change blur", function () { cargarClientePorUuid($(this).val()); });
+		$("#uuid_cliente").on("keydown", function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!event.repeat) { cargarClientePorUuid($(this).val()); }
+            }
+        });
 		$("#btn_limpiar_cliente").click(limpiarCliente);
 		$("#btn_buscar_cliente").click(function () { $("#filtro_cliente_frecuente").val(""); $(".seleccionar_cliente_frecuente").show(); $("#sin_clientes_frecuentes").addClass("d-none"); $("#modalBuscarCliente").modal("show"); });
 		$("#filtro_cliente_frecuente").on("input", function () { var texto = $.trim($(this).val()).toLowerCase(); var visibles = 0; $(".seleccionar_cliente_frecuente").each(function () { var coincide = $(this).text().toLowerCase().indexOf(texto) !== -1; $(this).toggle(coincide); if (coincide) { visibles++; } }); $("#sin_clientes_frecuentes").toggleClass("d-none", visibles !== 0); });
